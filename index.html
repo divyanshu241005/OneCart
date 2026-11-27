@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f1">
+<meta name="description" content="Search products across Amazon, Flipkart, Meesho, quick-commerce apps and brand websites in one place.">
+<title>OneCart — every store, one search</title>
+<script>
+/* Apply saved theme before paint to avoid a flash */
+(function(){try{var t=localStorage.getItem('onecart.theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="OneCart home">
+    <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M6.4 11.5h19.2l-1.7 14H8.1l-1.7-14Z"/><path d="M11.3 12V9.4a4.7 4.7 0 0 1 9.4 0V12"/><path d="m12.3 18 2.3 2.3 5.1-5.1"/></svg></span>
+    <span>onecart<span class="brand-dot">.</span></span>
+  </a>
+  <div class="topbar-center"><span class="live-pulse"></span> Your stores, side by side</div>
+  <div class="header-actions">
+    <button class="icon-button" id="themeButton" type="button" aria-label="Switch to dark mode" title="Light / dark mode"><span id="themeIcon">☾</span></button>
+    <button class="icon-button" id="wishButton" type="button" aria-label="Saved items" title="Saved items">♡<span class="wish-count" id="wishCount" hidden>0</span></button>
+    <button class="account-button" id="accountButton" type="button"><span class="user-icon">♙</span><span id="accountLabel">Sign in</span></button>
+    <button class="cart-button" id="cartButton" type="button" aria-label="Shopping basket"><span class="cart-icon">♧</span><span class="cart-label">Basket</span><span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="sparkle">✳</span> THE SMARTER WAY TO SHOP</div>
+      <h1>Every store.<br><span>One search.</span></h1>
+      <p>Compare prices from Amazon, Flipkart, Meesho, quick-commerce apps and the brand's official site — then jump straight to the best one.</p>
+      <div class="hero-stats">
+        <div><strong>12</strong><span>shopping apps</span></div><i></i>
+        <div><strong>1</strong><span>simple search</span></div><i></i>
+        <div><strong>0</strong><span>extra tabs</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="art-star star-a">✦</div><div class="art-star star-b">✳</div>
+      <div class="art-card art-card-back"><span>Best deal</span><b>−18%</b></div>
+      <div class="art-bag"><div class="bag-handle"></div><div class="bag-face"><span>✦</span><b>₹</b></div></div>
+      <div class="art-card art-card-front"><span class="mini-check">✓</span><div><b>Found it.</b><small>Delivered in 10 min</small></div></div>
+      <div class="art-pill">✦&nbsp; GOOD FINDS ONLY</div>
+    </div>
+  </section>
+
+  <section class="search-panel" aria-label="Search products">
+    <div class="location-box">
+      <span class="pin-icon"><svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+      <div class="location-text"><small>DELIVERING TO</small><button id="locationButton" class="location-value" type="button"><span id="locationLabel">Indiranagar, Bengaluru</span> <span>⌄</span></button></div>
+    </div>
+    <div class="search-divider"></div>
+    <form class="search-form" id="searchForm" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+      <div class="search-field-wrap">
+        <input id="searchInput" type="search" placeholder="Search anything… try ‘coffee’ or ‘headphones’" autocomplete="off" aria-label="Search products" aria-expanded="false" aria-controls="searchSuggestions">
+        <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>×</button>
+        <div class="search-suggestions" id="searchSuggestions" role="listbox" hidden></div>
+      </div>
+      <button type="submit" class="search-button" id="searchButton">Search <span>↗</span></button>
+    </form>
+  </section>
+  <div class="location-hint" id="locationHint" hidden>Enter a locality or 6-digit PIN code. Delivery times shown are estimates for your selected location.</div>
+
+  <section class="trust-row" aria-label="Partner stores">
+    <div class="trust-label">SEARCH ACROSS</div>
+    <div class="store-logos" id="storeLogos"></div>
+    <button class="all-stores" id="allStoresButton" type="button">All 12 apps <span>→</span></button>
+  </section>
+
+  <section class="shopping-section">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow small-eyebrow"><span class="sparkle">✳</span> GOOD PICKS, GREAT PRICES</div>
+        <h2 id="sectionTitle">What are you shopping for?</h2>
+      </div>
+      <div class="result-summary" id="resultSummary">Popular near you</div>
+    </div>
+    <nav class="category-row" id="categoryRow" aria-label="Product categories"></nav>
+    <div class="toolbar">
+      <div class="filter-title"><span class="filter-sliders">☷</span> <b>Filter by store</b></div>
+      <div class="store-filters" id="storeFilters"></div>
+      <label class="sort-label" for="sortSelect">Sort by
+        <select id="sortSelect">
+          <option value="recommended">Recommended</option>
+          <option value="price">Lowest price</option>
+          <option value="fastest">Fastest delivery</option>
+        </select>
+      </label>
+    </div>
+    <div class="toolbar toolbar-2">
+      <label class="range-label" for="maxPrice">Max price <b id="maxPriceVal">Any</b>
+        <input type="range" id="maxPrice" min="0" max="30000" step="500" value="30000"></label>
+      <label class="switch"><input type="checkbox" id="fastOnly"><span></span> Delivery in 15 min</label>
+      <label class="switch"><input type="checkbox" id="brandOnly"><span></span> Has brand official price</label>
+    </div>
+    <div class="results-meta"><span id="resultCount">Showing products</span><span class="demo-note"><span>●</span> Prices are reference estimates — tap “Open” on a store for the live price</span></div>
+    <div class="live-links" id="liveLinks" hidden></div>
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state" id="emptyState" hidden>
+      <span>⌕</span><h3>No matches just yet</h3><p>Try another search or clear the store filter to see more finds.</p>
+      <button id="clearFilters" type="button">Clear filters</button>
+    </div>
+  </section>
+
+  <section class="bottom-callout">
+    <div class="callout-icon">✳</div>
+    <div><h3>One little search. A lot of saved time.</h3><p>Compare options across your favorite apps without the app-hopping.</p></div>
+    <a href="#top">Start searching <span>↑</span></a>
+  </section>
+
+  <footer>
+    <a class="brand footer-brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M6.4 11.5h19.2l-1.7 14H8.1l-1.7-14Z"/><path d="M11.3 12V9.4a4.7 4.7 0 0 1 9.4 0V12"/><path d="m12.3 18 2.3 2.3 5.1-5.1"/></svg></span><span>onecart<span class="brand-dot">.</span></span></a>
+    <span>Made for curious shoppers. <span class="footer-heart">♥</span></span>
+    <span class="footer-right">Prices are indicative. Final price is set by each store.</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Location -->
+<dialog id="locationDialog" class="modal">
+  <form id="locationForm" novalidate>
+    <button class="dialog-close" type="button" data-close-dialog="locationDialog" aria-label="Close">×</button>
+    <div class="eyebrow small-eyebrow"><span class="sparkle">✳</span> YOUR NEIGHBOURHOOD</div>
+    <h2>Where should we deliver?</h2>
+    <p>Choose a locality or enter a 6-digit PIN code.</p>
+    <label for="locationInput">LOCALITY OR PIN CODE</label>
+    <input id="locationInput" placeholder="e.g. Indiranagar or 560038" autocomplete="postal-code">
+    <div class="field-error" id="locationError" aria-live="polite"></div>
+    <div class="popular-locations">
+      <span>POPULAR AREAS</span>
+      <button type="button" data-location="Indiranagar, Bengaluru">Indiranagar</button>
+      <button type="button" data-location="Koramangala, Bengaluru">Koramangala</button>
+      <button type="button" data-location="Andheri West, Mumbai">Andheri West</button>
+      <button type="button" data-location="Anna Nagar, Chennai">Anna Nagar</button>
+      <button type="button" data-location="Connaught Place, Delhi">Delhi</button>
+    </div>
+    <button class="primary-btn" type="submit">Save location <span>→</span></button>
+  </form>
+</dialog>
+
+<!-- Account -->
+<dialog id="accountDialog" class="modal account-dialog">
+  <button class="dialog-close" type="button" data-close-dialog="accountDialog" aria-label="Close">×</button>
+  <div class="eyebrow small-eyebrow"><span class="sparkle">✳</span> YOUR ONECART ACCOUNT</div>
+
+  <section id="signInPanel">
+    <h2>Sign in or create account</h2>
+    <p>Use your mobile number or Gmail. We’ll send a 6-digit code.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab is-active" data-tab="phone" role="tab">📱 Mobile number</button>
+      <button type="button" class="tab" data-tab="gmail" role="tab">✉️ Gmail</button>
+    </div>
+
+    <form id="phoneForm" class="auth-form" data-method="phone" novalidate>
+      <div class="step step-1">
+        <label for="phoneName">YOUR NAME</label>
+        <input id="phoneName" autocomplete="name" maxlength="40" placeholder="e.g. Divya">
+        <label for="phoneNumber">MOBILE NUMBER</label>
+        <div class="phone-field"><span>+91</span><input id="phoneNumber" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
+        <button class="primary-btn" type="submit">Send code <span>→</span></button>
+      </div>
+      <div class="step step-2" hidden>
+        <label for="phoneOtp">ENTER 6-DIGIT CODE</label>
+        <input id="phoneOtp" class="otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+        <div class="otp-hint"></div>
+        <button class="primary-btn" type="submit">Verify &amp; continue <span>→</span></button>
+        <button class="link-btn" type="button" data-back>Change number</button>
+      </div>
+      <div class="field-error" aria-live="polite"></div>
+    </form>
+
+    <form id="gmailForm" class="auth-form" data-method="gmail" hidden novalidate>
+      <div class="step step-1">
+        <label for="gmailName">YOUR NAME</label>
+        <input id="gmailName" autocomplete="name" maxlength="40" placeholder="e.g. Divya">
+        <label for="gmailAddress">GMAIL ADDRESS</label>
+        <input id="gmailAddress" type="email" autocomplete="email" placeholder="yourname@gmail.com">
+        <button class="primary-btn" type="submit">Send code <span>→</span></button>
+      </div>
+      <div class="step step-2" hidden>
+        <label for="gmailOtp">ENTER 6-DIGIT CODE</label>
+        <input id="gmailOtp" class="otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+        <div class="otp-hint"></div>
+        <button class="primary-btn" type="submit">Verify &amp; continue <span>→</span></button>
+        <button class="link-btn" type="button" data-back>Change email</button>
+      </div>
+      <div class="field-error" aria-live="polite"></div>
+    </form>
+    <p class="demo-auth-note">Demo mode: codes are generated in your browser and shown on screen. To send real SMS / email codes, connect a backend (e.g. Firebase Auth) — see README notes in app.js.</p>
+  </section>
+
+  <section id="accountPanel" hidden>
+    <h2 id="welcomeName">Hello!</h2>
+    <p id="accountMeta">Signed in</p>
+    <button class="signout-button" id="signOutButton" type="button">Sign out</button>
+  </section>
+</dialog>
+
+<!-- Compare prices -->
+<dialog id="compareDialog" class="modal wide-modal">
+  <button class="dialog-close" type="button" data-close-dialog="compareDialog" aria-label="Close">×</button>
+  <div id="compareBody"></div>
+</dialog>
+
+<!-- Basket -->
+<dialog id="basketDialog" class="modal wide-modal">
+  <button class="dialog-close" type="button" data-close-dialog="basketDialog" aria-label="Close">×</button>
+  <div id="basketBody"></div>
+</dialog>
+
+<!-- Saved -->
+<dialog id="wishDialog" class="modal wide-modal">
+  <button class="dialog-close" type="button" data-close-dialog="wishDialog" aria-label="Close">×</button>
+  <div id="wishBody"></div>
+</dialog>
+
+<!-- All stores -->
+<dialog id="storesDialog" class="modal wide-modal">
+  <button class="dialog-close" type="button" data-close-dialog="storesDialog" aria-label="Close">×</button>
+  <div class="eyebrow small-eyebrow"><span class="sparkle">✳</span> PARTNER APPS</div>
+  <h2>All 12 shopping apps</h2>
+  <p>Tap any store to open it.</p>
+  <div class="stores-grid" id="storesGrid"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
